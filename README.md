@@ -66,3 +66,71 @@ set up Wi-Fi, and optionally Settings → Avatar → Source: My Muse.
 ## License
 
 Apache-2.0, same as the upstream SDK.
+
+---
+
+# Muse Gadget — 微雪 ESP32-S3-Touch-LCD-1.54 移植版
+
+社群移植版：將 [Muse Gadget SDK](https://github.com/facebookincubator/muse-gadget-sdk)
+移植到**微雪 ESP32-S3-Touch-LCD-1.54**（觸控版），此板不在官方支援清單內
+（官方僅支援 ePaper 版）。
+
+> 基於 facebookincubator/muse-gadget-sdk，授權 **Apache-2.0**。
+> 本 repo 僅含移植層與修改；原 SDK 程式碼版權屬 Meta 及其貢獻者，
+> 依 Apache-2.0 授權。與 Meta、微雪無隸屬或背書關係。
+
+## 硬體
+
+- ESP32-S3R8、16MB Flash、8MB OPI PSRAM
+- ST7789 SPI 螢幕 240×240、CST816 觸控
+- ES8311（DAC）+ ES7210（ADC）音訊、內建喇叭/麥克風
+- 電池 ADC 偵測、QMI8658 IMU、microSD 槽
+
+## 內容
+
+| 檔案 | 用途 |
+|---|---|
+| `board_waveshare_s3_lcd154.c` | 板型定義（螢幕、觸控、音訊、電池、按鍵）+ 內建 TTS provider |
+| `sdkconfig.muse-waveshare-s3-lcd154` | 板型 sdkconfig overlay |
+| `lcd154-port.patch` | 對 SDK 樹的 Kconfig/CMake/註冊 patch |
+| `muse_audio.c` | 音訊路徑（含診斷 log） |
+| `muse_chat_session.cpp` | 聊天工作階段（回話播放） |
+| `avatar_sync.c` | 形象圖同步（RAM 門檻降至 24KB） |
+| `tts_server.py` / `install.command` | 選配自架 EdgeTTS 服務（台灣女聲曉臻） |
+
+## 移植關鍵發現
+
+- SDK **不附 TTS provider**，回話預設是靜音字幕。本移植註冊 provider：
+  自架 EdgeTTS 優先（4 秒逾時），Google 翻譯 TTS 備援。
+- ES8311 在此板需 `.use_mclk = true`，否則喇叭無聲。
+- 內部 RAM 緊（連線後約剩 23–30KB）：TTS buffer 必須放 PSRAM
+  （`EXT_RAM_BSS_ATTR`、`xTaskCreateWithCaps`），overlay 設定
+  `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=1024`，avatar-sync 門檻由 48KB
+  降至 24KB，否則形象圖永遠不更新。
+- 電池分壓是 3 倍，不是 2 倍。
+
+## 建置
+
+需 ESP-IDF v6.0.3 與 gadgets.muse.ai 的 SDK token（勿 commit token）。
+
+```bash
+git clone https://github.com/facebookincubator/muse-gadget-sdk
+cd muse-gadget-sdk
+git apply /path/to/lcd154-port.patch
+cp board_waveshare_s3_lcd154.c esp32/components/muse/boards/
+cp sdkconfig.muse-waveshare-s3-lcd154 esp32/devices/
+cp muse_audio.c muse_chat_session.cpp esp32/components/muse/
+cp avatar_sync.c esp32/main/
+cd esp32
+export SDKCONFIG_DEFAULTS="sdkconfig.defaults;devices/sdkconfig.muse;devices/sdkconfig.muse-waveshare-s3-lcd154;devices/sdkconfig.muse-avatar-sync;devices/sdkconfig.muse-avatar-animations;$HOME/.config/muse-gadgets/sdkconfig.sdk_token"
+idf.py -B build-muse-waveshare-s3-lcd154 set-target esp32s3
+idf.py -B build-muse-waveshare-s3-lcd154 build
+idf.py -B build-muse-waveshare-s3-lcd154 -p COM7 flash
+```
+
+之後用 Muse App → Settings → Devices → Developer mode 配對，
+設定 Wi-Fi，選配 Settings → Avatar → Source: My Muse。
+
+## 授權
+
+Apache-2.0，與上游 SDK 相同。
