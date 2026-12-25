@@ -1,0 +1,118 @@
+diff --git a/esp32/components/muse/CMakeLists.txt b/esp32/components/muse/CMakeLists.txt
+index ceedfc7..d1e2a51 100644
+--- a/esp32/components/muse/CMakeLists.txt
++++ b/esp32/components/muse/CMakeLists.txt
+@@ -222,6 +222,8 @@ if(CONFIG_MUSE_ENABLED)
+         list(APPEND srcs "boards/board_waveshare_s3_185b.c" "boards/muse_lcd_bands.c")
+     elseif(CONFIG_MUSE_BOARD_WAVESHARE_S3_185C)
+         list(APPEND srcs "boards/board_waveshare_s3_185c.c" "boards/muse_lcd_bands.c")
++    elseif(CONFIG_MUSE_BOARD_WAVESHARE_S3_LCD154)
++        list(APPEND srcs "boards/board_waveshare_s3_lcd154.c" "boards/muse_lcd_bands.c")
+     elseif(CONFIG_MUSE_BOARD_WAVESHARE_S3_143C)
+         list(APPEND srcs "boards/board_waveshare_s3_143c.c" "boards/muse_lcd_bands.c")
+     elseif(CONFIG_MUSE_BOARD_WAVESHARE_S3_143)
+diff --git a/esp32/components/muse/Kconfig b/esp32/components/muse/Kconfig
+index ec5d178..3616593 100644
+--- a/esp32/components/muse/Kconfig
++++ b/esp32/components/muse/Kconfig
+@@ -180,6 +180,10 @@ menu "Muse"
+             bool "Waveshare ESP32-S3-Touch-LCD-1.85C"
+             depends on IDF_TARGET_ESP32S3
+ 
++        config MUSE_BOARD_WAVESHARE_S3_LCD154
++            bool "Waveshare ESP32-S3-Touch-LCD-1.54"
++            depends on IDF_TARGET_ESP32S3
++
+         config MUSE_BOARD_WAVESHARE_S3_143C
+             bool "Waveshare ESP32-S3-Touch-AMOLED-1.43C"
+             depends on IDF_TARGET_ESP32S3
+@@ -426,6 +430,7 @@ menu "Muse"
+         default "waveshare_s3_rlcd42" if MUSE_BOARD_WAVESHARE_S3_RLCD42
+         default "waveshare_s3_185b" if MUSE_BOARD_WAVESHARE_S3_185B
+         default "waveshare_s3_185c" if MUSE_BOARD_WAVESHARE_S3_185C
++        default "waveshare_s3_lcd154" if MUSE_BOARD_WAVESHARE_S3_LCD154
+         default "waveshare_s3_143c" if MUSE_BOARD_WAVESHARE_S3_143C
+         default "waveshare_s3_143" if MUSE_BOARD_WAVESHARE_S3_143
+         default "waveshare_s3_146" if MUSE_BOARD_WAVESHARE_S3_146
+diff --git a/esp32/components/muse/idf_component.yml b/esp32/components/muse/idf_component.yml
+index a359e6e..beb00d1 100644
+--- a/esp32/components/muse/idf_component.yml
++++ b/esp32/components/muse/idf_component.yml
+@@ -69,7 +69,7 @@ dependencies:
+   espressif/esp_lvgl_adapter:
+     version: "0.6.4"
+     rules:
+-      - if: "$CONFIG{MUSE_BOARD_ID} in [\"dfrobot_unihiker_k10\", \"ostb_echoear_2st\", \"esp_vocat_1_2\", \"waveshare_s3_175c\", \"waveshare_s3_175\", \"waveshare_s3_18\", \"waveshare_s3_216\", \"waveshare_s3_206\", \"waveshare_s3_185b\", \"waveshare_s3_185c\", \"waveshare_s3_143\", \"waveshare_s3_146\", \"lilygo_s3_amoled_175\", \"lilygo_t_embed_cc1101\", \"aipi\", \"atk_dnesp32s3_box\", \"atk_dnesp32s3_box2\", \"m5stack_cardputer_adv\", \"m5stack_cardputer_v11\", \"m5stack_atoms3\", \"sensecap_watcher\", \"m5stack_sticks3\", \"crowpanel_advance_43\", \"m5stack_stickc_plus2\", \"m5stack_stopwatch\", \"m5stack_triviapod\", \"seeed_wio_tracker_l2\", \"seeed_xiao_s3_147\", \"seeed_xiao_amoled_205\", \"seeed_xiao_amoled_175\", \"seeed_xiao_amoled_216\", \"fnk0104b\", \"vn_s3_183\", \"ai_passport\", \"waveshare_s3_lcd128\", \"spotpear_esp32_ai_128\", \"esp_mosaico\", \"waveshare_p4_lcd35\", \"waveshare_p4_lcd43\", \"m5stack_tab5\", \"deotaland_rorolee\", \"waveshare_s3_lcd19\", \"waveshare_s3_143c\", \"viewe_smartring_plus\", \"waveshare_s3_lcd_35\", \"waveshare_c6_18\", \"opengnd_sku01\"]"
++      - if: "$CONFIG{MUSE_BOARD_ID} in [\"dfrobot_unihiker_k10\", \"ostb_echoear_2st\", \"esp_vocat_1_2\", \"waveshare_s3_175c\", \"waveshare_s3_175\", \"waveshare_s3_18\", \"waveshare_s3_216\", \"waveshare_s3_206\", \"waveshare_s3_185b\", \"waveshare_s3_185c\", \"waveshare_s3_lcd154\", \"waveshare_s3_143\", \"waveshare_s3_146\", \"lilygo_s3_amoled_175\", \"lilygo_t_embed_cc1101\", \"aipi\", \"atk_dnesp32s3_box\", \"atk_dnesp32s3_box2\", \"m5stack_cardputer_adv\", \"m5stack_cardputer_v11\", \"m5stack_atoms3\", \"sensecap_watcher\", \"m5stack_sticks3\", \"crowpanel_advance_43\", \"m5stack_stickc_plus2\", \"m5stack_stopwatch\", \"m5stack_triviapod\", \"seeed_wio_tracker_l2\", \"seeed_xiao_s3_147\", \"seeed_xiao_amoled_205\", \"seeed_xiao_amoled_175\", \"seeed_xiao_amoled_216\", \"fnk0104b\", \"vn_s3_183\", \"ai_passport\", \"waveshare_s3_lcd128\", \"spotpear_esp32_ai_128\", \"esp_mosaico\", \"waveshare_p4_lcd35\", \"waveshare_p4_lcd43\", \"m5stack_tab5\", \"deotaland_rorolee\", \"waveshare_s3_lcd19\", \"waveshare_s3_143c\", \"viewe_smartring_plus\", \"waveshare_s3_lcd_35\", \"waveshare_c6_18\", \"opengnd_sku01\"]"
+   espressif/esp_lcd_ili9341:
+     version: "^2.1.0"
+     rules:
+@@ -160,7 +160,7 @@ dependencies:
+   espressif/esp_lcd_touch:
+     version: "^1.2.0"
+     rules:
+-      - if: "$CONFIG{MUSE_BOARD_ID} in [\"waveshare_s3_185c\", \"m5stack_core2\", \"m5stack_cores3\", \"m5stack_cores3lite\", \"m5stack_stackchan\", \"waveshare_c6_206\", \"espressif_box_3\"]"
++      - if: "$CONFIG{MUSE_BOARD_ID} in [\"waveshare_s3_185c\", \"waveshare_s3_lcd154\", \"m5stack_core2\", \"m5stack_cores3\", \"m5stack_cores3lite\", \"m5stack_stackchan\", \"waveshare_c6_206\", \"espressif_box_3\"]"
+   espressif/esp_lcd_st77916:
+     version: "2.0.2"
+     rules:
+@@ -168,7 +168,7 @@ dependencies:
+   espressif/esp_lcd_touch_cst816s:
+     version: "==1.1.2"
+     rules:
+-      - if: "$CONFIG{MUSE_BOARD_ID} in [\"waveshare_s3_185b\", \"waveshare_s3_185c\", \"waveshare_s3_lcd128\", \"waveshare_s3_lcd19\", \"viewe_smartring_plus\", \"esp_vocat_1_2\"]"
++      - if: "$CONFIG{MUSE_BOARD_ID} in [\"waveshare_s3_185b\", \"waveshare_s3_185c\", \"waveshare_s3_lcd154\", \"waveshare_s3_lcd128\", \"waveshare_s3_lcd19\", \"viewe_smartring_plus\", \"esp_vocat_1_2\"]"
+   espressif/esp_lcd_gc9a01:
+     version: "^2.0.0"
+     rules:
+diff --git a/esp32/tools/muse/board.sh b/esp32/tools/muse/board.sh
+index 7c061f5..246058b 100755
+--- a/esp32/tools/muse/board.sh
++++ b/esp32/tools/muse/board.sh
+@@ -14,7 +14,7 @@
+ # limitations under the License.
+ 
+ # Build or flash Home Link for one board, or print its build directory (dir):
+-#   tools/muse/board.sh build|flash|dir <k10|s3|s3-gadget|s3-video|s3n|s3-18|s3-216|s3-206|rlcd42|185b|185c|143c|143|146|lilygo175|tembed-cc1101|mosaico|mosaico-video|aipi|atk-box|atk-box2|box3|c6|c6-206|c6ble|watcher|watcher-gadget|watcher-video|sticks3|crowpanel-43|plus2|cardputer-adv|cardputer-v11|atoms3|stopwatch|stopwatch-video|triviapod|l2|xiao147|xiao-amoled-205|xiao-amoled-175|xiao-amoled-216|cores3|cores3lite|stackchan|core2|fnk0104b|jc3248w535|lcd7|lcd128|lcd349|spotpear|vn183|ai-passport|ostb-echoear-2st|echoear|esp-vocat-1.2|p4lcd35|p4lcd43|tab5|rorolee|lcd19|smartring-plus|s3lcd35|wg1200|opengnd-sku01> [serial|port]
++#   tools/muse/board.sh build|flash|dir <k10|s3|s3-gadget|s3-video|s3n|s3-18|s3-216|s3-206|rlcd42|185b|185c|lcd154|lcd154|143c|143|146|lilygo175|tembed-cc1101|mosaico|mosaico-video|aipi|atk-box|atk-box2|box3|c6|c6-206|c6ble|watcher|watcher-gadget|watcher-video|sticks3|crowpanel-43|plus2|cardputer-adv|cardputer-v11|atoms3|stopwatch|stopwatch-video|triviapod|l2|xiao147|xiao-amoled-205|xiao-amoled-175|xiao-amoled-216|cores3|cores3lite|stackchan|core2|fnk0104b|jc3248w535|lcd7|lcd128|lcd349|spotpear|vn183|ai-passport|ostb-echoear-2st|echoear|esp-vocat-1.2|p4lcd35|p4lcd43|tab5|rorolee|lcd19|smartring-plus|s3lcd35|wg1200|opengnd-sku01> [serial|port]
+ # Logs: muse_build.log and muse_flash.log in the build directory. flash finds
+ # the board's port by its USB device (tools/muse/ports.py); with several of a
+ # kind attached, pass the one's USB serial number (the MAC on native USB) or its
+@@ -44,7 +44,7 @@
+ # ESP-Iris System Update bundle, never esptool (devices/README.md).
+ set -uo pipefail
+ umask 077   # build outputs, logs and images hold the SDK token: private
+-cmd=${1:?build|flash|dir}; board=${2:?k10|s3|s3-gadget|s3-video|s3n|s3-18|s3-216|s3-206|rlcd42|185b|185c|143c|143|146|lilygo175|tembed-cc1101|mosaico|mosaico-video|aipi|atk-box|atk-box2|box3|c6|c6-206|c6ble|watcher|watcher-gadget|watcher-video|sticks3|crowpanel-43|plus2|cardputer-adv|cardputer-v11|atoms3|stopwatch|stopwatch-video|triviapod|l2|xiao147|xiao-amoled-205|xiao-amoled-175|xiao-amoled-216|cores3|cores3lite|stackchan|core2|fnk0104b|jc3248w535|lcd7|lcd128|lcd349|spotpear|vn183|ai-passport|ostb-echoear-2st|echoear|esp-vocat-1.2|p4lcd35|p4lcd43|tab5|rorolee|lcd19|smartring-plus|s3lcd35|wg1200|opengnd-sku01}
++cmd=${1:?build|flash|dir}; board=${2:?k10|s3|s3-gadget|s3-video|s3n|s3-18|s3-216|s3-206|rlcd42|185b|185c|lcd154|143c|143|146|lilygo175|tembed-cc1101|mosaico|mosaico-video|aipi|atk-box|atk-box2|box3|c6|c6-206|c6ble|watcher|watcher-gadget|watcher-video|sticks3|crowpanel-43|plus2|cardputer-adv|cardputer-v11|atoms3|stopwatch|stopwatch-video|triviapod|l2|xiao147|xiao-amoled-205|xiao-amoled-175|xiao-amoled-216|cores3|cores3lite|stackchan|core2|fnk0104b|jc3248w535|lcd7|lcd128|lcd349|spotpear|vn183|ai-passport|ostb-echoear-2st|echoear|esp-vocat-1.2|p4lcd35|p4lcd43|tab5|rorolee|lcd19|smartring-plus|s3lcd35|wg1200|opengnd-sku01}
+ root=$(cd "$(dirname "$0")/../.." && pwd)
+ case $board in
+     s3)      profile=waveshare-s3-175c;    target=esp32s3 ;;
+@@ -58,6 +58,7 @@ case $board in
+     rlcd42)  profile=waveshare-s3-rlcd42;  target=esp32s3 ;;
+     185b)    profile=waveshare-s3-185b;    target=esp32s3 ;;
+     185c)    profile=waveshare-s3-185c;    target=esp32s3 ;;
++    lcd154)  profile=waveshare-s3-lcd154;  target=esp32s3 ;;
+     143c)    profile=waveshare-s3-143c;    target=esp32s3 ;;
+     143)     profile=waveshare-s3-143;     target=esp32s3 ;;
+     lilygo175) profile=lilygo-s3-amoled-175; target=esp32s3 ;;
+diff --git a/esp32/tools/muse/ports.py b/esp32/tools/muse/ports.py
+index ecd8f6c..f779fd2 100755
+--- a/esp32/tools/muse/ports.py
++++ b/esp32/tools/muse/ports.py
+@@ -58,6 +58,7 @@ USB = {
+     "rlcd42": USJ,
+     "185b": USJ,
+     "185c": USJ,
++    "lcd154": USJ,
+     "143c": USJ,
+     "143": USJ,
+     "lilygo175": USJ,
+@@ -116,7 +117,7 @@ USB = {
+ }
+ # Boards whose console takes Muse's serial commands (tools/muse/chat.py). The
+ # Watcher reads them on its CH342 port with MUSE_CONSOLE_UART.
+-COMMANDS = ("k10", "s3", "s3-gadget", "s3-video", "s3n", "s3-18", "s3-216", "s3-206", "rlcd42", "185b", "185c", "143c", "143", "146", "lilygo175", "tembed-cc1101", "aipi", "atk-box", "atk-box2", "box3", "c6", "c6-206", "c6ble", "sticks3", "watcher", "watcher-gadget", "watcher-video", "plus2", "cardputer-adv", "cardputer-v11", "atoms3", "stopwatch", "stopwatch-video", "triviapod", "l2", "xiao147", "xiao-amoled-205", "xiao-amoled-175", "xiao-amoled-216", "cores3", "cores3lite", "stackchan", "crowpanel-43", "core2", "fnk0104b", "jc3248w535", "lcd7", "lcd128", "lcd349", "spotpear", "vn183", "ai-passport", "ostb-echoear-2st", "esp-vocat-1.2", "echoear", "p4lcd35", "p4lcd43", "tab5", "rorolee", "lcd19", "smartring-plus", "s3lcd35", "wg1200", "opengnd-sku01")
++COMMANDS = ("k10", "s3", "s3-gadget", "s3-video", "s3n", "s3-18", "s3-216", "s3-206", "rlcd42", "185b", "185c", "lcd154", "143c", "143", "146", "lilygo175", "tembed-cc1101", "aipi", "atk-box", "atk-box2", "box3", "c6", "c6-206", "c6ble", "sticks3", "watcher", "watcher-gadget", "watcher-video", "plus2", "cardputer-adv", "cardputer-v11", "atoms3", "stopwatch", "stopwatch-video", "triviapod", "l2", "xiao147", "xiao-amoled-205", "xiao-amoled-175", "xiao-amoled-216", "cores3", "cores3lite", "stackchan", "crowpanel-43", "core2", "fnk0104b", "jc3248w535", "lcd7", "lcd128", "lcd349", "spotpear", "vn183", "ai-passport", "ostb-echoear-2st", "esp-vocat-1.2", "echoear", "p4lcd35", "p4lcd43", "tab5", "rorolee", "lcd19", "smartring-plus", "s3lcd35", "wg1200", "opengnd-sku01")
+ # Bridges that drop bytes when a whole packet arrives at once, so writes to them
+ # go 64 bytes at a time at the line rate (paced_esptool.py, chat.Board.write).
+ PACED = (CH342,)
